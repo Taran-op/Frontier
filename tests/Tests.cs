@@ -46,6 +46,9 @@ internal static partial class Tests {
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
     static extern bool CreateHardLink(string target,string existing,IntPtr ignored);
     static void Exercise() {
+        var stamps=Enumerable.Range(0,2048).Select(i=>F.Stamp).ToArray();
+        Assert(stamps.Distinct().Count()==stamps.Length && stamps.All(s=>s.Length==23),
+            "rapid backup and staging names stay unique in the legacy format");
         // Tests use an isolated store double and never inspect or start a live game.
         var p=Init("西部 · Jeux");
         Assert(p.Verified && p.Check().Length==0,"clean Unicode installation and file check");

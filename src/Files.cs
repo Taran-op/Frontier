@@ -26,7 +26,18 @@ internal static class Files {
     public static string Root(string key) { return key.Split('/')[0]; }
     public static string Key(string path) { return path.Replace('\\','/').ToLowerInvariant(); }
     public static long Now { get { return (DateTime.UtcNow.Ticks-621355968000000000L)/10000000L; } }
-    public static string Stamp { get { return DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff",System.Globalization.CultureInfo.InvariantCulture); } }
+    // A coarse Windows clock can return the same tick for successive writes.
+    // Preserve legacy filenames and leave failed staging folders untouched.
+    static readonly object stampLock=new object();
+    static long lastStamp;
+    public static string Stamp {
+        get {
+            lock(stampLock) {
+                lastStamp=Math.Max(DateTime.UtcNow.Ticks,lastStamp+1);
+                return new DateTime(lastStamp,DateTimeKind.Utc).ToString("yyyyMMdd-HHmmss-fffffff",System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     struct FileInfoWin { public uint attributes,cl,ch,al,ah,wl,wh,serial,hi,lo,links,idHi,idLo; }
