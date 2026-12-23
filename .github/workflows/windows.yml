@@ -1,0 +1,31 @@
+name: Windows build and tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, test and package the Windows x64 launcher
+        shell: powershell
+        run: .\build.ps1 -Package
+      - name: Preserve the tested files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Frontier-Windows-x64
+          path: |
+            release/Frontier-3.0.exe
+            release/Frontier-3.0-Windows-x64.zip
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0

@@ -1,0 +1,5 @@
+# Generated locally by build.ps1
+/build/
+/release/
+/previews/
+/Frontier-*-Source.zip
